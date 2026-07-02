@@ -1,22 +1,23 @@
 <?php
 error_reporting(E_ALL);
 ini_set('display_errors', 1);
-include 'koneksi.php';
 
-if (!isset($_GET['id_jalur'])) {
-    die("ID Jalur Pendaftaran tidak ditemukan.");
+include "koneksi.php";
+
+// Cek apakah ID dikirim
+if (!isset($_POST['id']) || empty($_POST['id'])) {
+    echo "ID tidak ditemukan";
+    exit;
 }
 
-$id_jalur = $_GET['id_jalur'];
+$id = mysqli_real_escape_string($koneksi, $_POST['id']);
 
-$query = mysqli_query($koneksi,
-    "DELETE FROM jalur_pendaftaran WHERE id_jalur = '$id_jalur'"
-);
+// Hapus data
+$query = mysqli_query($koneksi, "DELETE FROM jalur_pendaftaran WHERE id_jalur = '$id'");
 
-if (!$query) {
-    die("Gagal menghapus data: " . mysqli_error($koneksi));
+if ($query) {
+    echo "success";
+} else {
+    echo "Error: " . mysqli_error($koneksi);
 }
-
-header("Location: jalur_pendaftaran.php");
-exit;
 ?>

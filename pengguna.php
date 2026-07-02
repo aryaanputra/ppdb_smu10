@@ -204,7 +204,16 @@ $query = mysqli_query($koneksi, "SELECT * FROM users ORDER BY id_user DESC");
             </div>
             <div class="table-responsive">
               <table class="table align-middle mb-0" id="usersTable" data-searchable-table>
-                <thead><tr><th scope="col">Nama Pengguna</th><th scope="col">Role</th><th scope="col">Username</th><th scope="col">Password</th><th scope="col">Tanggal Bergabung</th><th scope="col" class="text-end">Action</th></tr></thead>
+                <thead>
+                  <tr>
+                    <th scope="col">Nama Pengguna</th>
+                    <th scope="col">Role</th>
+                    <th scope="col">Username</th>
+                    <th scope="col">Password</th>
+                    <th scope="col">Tanggal Bergabung</th>
+                    <th scope="col" class="text-end">Action</th>
+                  </tr>
+                </thead>
                 <tbody>
                 <?php while($row = mysqli_fetch_assoc($query)) { ?>
                     <tr>

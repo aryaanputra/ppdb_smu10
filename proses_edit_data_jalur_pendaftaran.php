@@ -1,13 +1,25 @@
 <?php
-include 'koneksi.php';
+include "koneksi.php";
 
-$id_jalur       = $_POST['id_jalur'];
-$nama_jalur     = $_POST['nama_jalur'];
-$kuota          = $_POST['kuota'];
-$keterangan     = $_POST['keterangan'];
+$id = $_POST['id_jalur'];
+$nama_jalur = $_POST['nama_jalur'];
+$kuota = $_POST['kuota'];
+$keterangan = $_POST['keterangan'];
 
-mysqli_query($koneksi,"UPDATE jalur_pendaftaran SET nama_jalur='$nama_jalur', kuota='$kuota', keterangan='$keterangan' WHERE id_jalur='$id_jalur'");
+$query = mysqli_query($koneksi, "
+    UPDATE jalur_pendaftaran SET
+    nama_jalur='$nama_jalur',
+    kuota='$kuota',
+    keterangan='$keterangan'
+    WHERE id_jalur='$id'
+");
 
-header("Location: jalur_pendaftaran.php");
-exit;
+if ($query) {
+    echo "<script>
+        alert('Data berhasil diupdate');
+        window.location.href='jalur_pendaftaran.php';
+    </script>";
+} else {
+    echo "Error: " . mysqli_error($koneksi);
+}
 ?>

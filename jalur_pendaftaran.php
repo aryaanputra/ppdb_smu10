@@ -130,7 +130,10 @@ $query = mysqli_query($koneksi, "SELECT * FROM jalur_pendaftaran ORDER BY id_jal
                 <p class="text-muted mb-0">Mengelola Jalur Pendaftaran.</p>
               </div>
             </div>
-            <div class="heading-actions"><a class="btn btn-outline-secondary btn-sm" href="tables.html"><i class="bi bi-download" aria-hidden="true"></i> Cetak Data</a><a class="btn btn-primary btn-sm" href="tambah_jalur_pendaftaran.php"><i class="bi bi-person-plus" aria-hidden="true"></i>Tambah Data</a></div>
+            <div class="heading-actions">
+              <a class="btn btn-outline-secondary btn-sm" href="tables.html"><i class="bi bi-download" aria-hidden="true"></i> Cetak Data</a>
+              <button class="btn btn-primary btn-sm" id="btnTambah"> <i class="bi bi-person-plus"></i> Tambah Data </button>
+            </div>
           </div>
 
           <section class="row g-3 mt-1" aria-label="User summary">
@@ -157,7 +160,6 @@ $query = mysqli_query($koneksi, "SELECT * FROM jalur_pendaftaran ORDER BY id_jal
               </div>
               <div class="d-flex flex-wrap gap-2">
                 <input class="form-control form-control-sm table-search" type="search" placeholder="Cari jalur pendaftaran" data-table-search="usersTable" aria-label="Search users">
-                <a class="btn btn-primary btn-sm" href="tambah_jalur_pendaftaran.php"><i class="bi bi-person-plus" aria-hidden="true"></i> Tambah Data</a>
               </div>
             </div>
             <div class="table-responsive">
@@ -175,8 +177,8 @@ $query = mysqli_query($koneksi, "SELECT * FROM jalur_pendaftaran ORDER BY id_jal
                         <td><?= $row['kuota']; ?></td>
                         <td><?= $row['keterangan']; ?></td>
                         <td class="text-end">
-                            <a class="btn btn-light btn-sm" href="detail_jalur_pendaftaran.php?id_jalur=<?= $row['id_jalur']; ?>">View </a>
-                            <a class="btn btn-danger btn-sm" href="proses_hapus_data_jalur_pendaftaran.php?id_jalur=<?= $row['id_jalur']; ?>" onclick="return confirm('Yakin ingin menghapus data calon siswa ini?')">Delete </a>
+                            <button class="btn btn-warning btn-sm btnEdit" data-id="<?= $row['id_jalur']; ?>"> Edit </button>
+                            <button class="btn btn-danger btn-sm btnHapus" data-id="<?= $row['id_jalur']; ?>"> Delete </button>
                         </td>
                     </tr>
                 <?php } ?>
@@ -201,7 +203,135 @@ $query = mysqli_query($koneksi, "SELECT * FROM jalur_pendaftaran ORDER BY id_jal
     </div>
   </div>
 
+  <script>
+    window.onload = function () {
+        let tombol = document.getElementById("btnTambah");
+        tombol.onclick = function(e){
+            e.preventDefault();
+            fetch("tambah_jalur_pendaftaran.php")
+            .then(response => response.text())
+            .then(data => {
+                document.getElementById("isiModal").innerHTML = data;
+                let modal = new bootstrap.Modal(
+                    document.getElementById("modalPengguna")
+                );
+                modal.show();
+            });
+        };
+    };
+  </script>
+
+  <script>
+document.addEventListener("click", function(e){
+    const tombol = e.target.closest(".btnEdit");
+    if(!tombol) return;
+
+    e.preventDefault();
+
+    let id = tombol.dataset.id;
+
+    fetch("edit_jalur_pendaftaran.php?id=" + id)
+    .then(response => response.text())
+    .then(data => {
+
+        document.getElementById("isiModalEdit").innerHTML = data;
+
+        let modal = new bootstrap.Modal(
+            document.getElementById("modalEdit")
+        );
+
+        modal.show();
+    })
+    .catch(error => {
+        console.log("Error:", error);
+    });
+});
+</script>
+
+
+  <script>
+  document.addEventListener("click", function(e){
+    const tombol = e.target.closest(".btnHapus");
+    if(!tombol) return;
+    e.preventDefault();
+    let id = tombol.dataset.id;
+    if(confirm("Yakin ingin menghapus data ini?")){
+        fetch("proses_hapus_data_jalur_pendaftaran.php",{
+            method:"POST",
+            headers:{
+                "Content-Type":"application/x-www-form-urlencoded"
+            },
+            body:"id="+encodeURIComponent(id)
+        })
+        .then(response => response.text())
+        .then(data => {
+            if(data.trim() === "success"){
+                alert("Data berhasil dihapus");
+                loadData(); // reload tabel
+            }else{
+                alert(data); // tampilkan pesan error dari PHP
+            }
+        });
+    }
+});
+</script>
+
   <script src="assets/js/bootstrap.bundle.min.js"></script>
   <script src="assets/js/main.js"></script>
+
+  <div class="modal fade" id="modalPengguna" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="page-heading-copy">
+              <span class="page-icon"><i class="bi bi-person-plus" aria-hidden="true"></i></span>
+              <div>
+                <p class="eyebrow mb-1">Tambah</p>
+                <h1 class="h3 mb-1">Jalur Pendaftaran</h1>
+                <p class="text-muted mb-0">Create a new user account with role and team assignments.</p>
+              </div>
+            </div>
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Close">
+                </button>
+            </div>
+
+            <div class="modal-body" id="isiModal">
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalEdit" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <div class="page-heading-copy">
+              <span class="page-icon"><i class="bi bi-person-plus" aria-hidden="true"></i></span>
+              <div>
+                <p class="eyebrow mb-1">Edit</p>
+                <h1 class="h3 mb-1">Jalur Pendaftaran</h1>
+                <p class="text-muted mb-0">Update a new user account with role and team assignments.</p>
+              </div>
+            </div>
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="modal"
+                        aria-label="Close">
+                </button>
+            </div>
+
+            <div class="modal-body" id="isiModalEdit">
+                <!-- isi dari edit_pengguna.php akan masuk sini -->
+            </div>
+
+        </div>
+    </div>
+</div>
 </body>
 </html>
